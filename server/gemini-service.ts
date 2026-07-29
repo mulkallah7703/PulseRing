@@ -74,12 +74,12 @@ function sanitizeDetections(raw: any[]): DiagnosisResult[] {
 async function callGoogleGeminiDirect(imageBase64: string, prompt: string): Promise<string> {
   const apiKey = getGeminiApiKey();
   if (!apiKey) throw new Error("No Gemini API Key");
-  
+
   const genAI = new GoogleGenerativeAI(apiKey);
-  
+
   // Try newer models first for better vision analysis
   const models = ["gemini-1.5-flash", "gemini-1.5-flash-8b", "gemini-pro-vision"];
-  
+
   for (const modelName of models) {
     try {
       console.log(`[AI] Trying Gemini Direct: ${modelName}`);
@@ -95,7 +95,7 @@ async function callGoogleGeminiDirect(imageBase64: string, prompt: string): Prom
       console.warn(`[AI] Gemini model "${modelName}" failed: ${e?.message}`);
     }
   }
-  
+
   throw new Error("All Gemini Direct models failed");
 }
 
@@ -150,9 +150,9 @@ async function callOpenRouter(imageBase64: string, prompt: string, model: string
 // ─── Main Analyze Function ───────────────────────────────────────────────────
 export async function analyzeImage(imageBase64: string): Promise<DiagnosisResult[]> {
   console.log(`[AI] Analyze request received, image length: ${imageBase64.length}`);
-  
+
   const base64Data = imageBase64.includes(",") ? imageBase64.split(",")[1] : imageBase64;
-  
+
   const prompt = `أنت طبيب طوارئ متخصص في الذكاء الاصطناعي. حلّل هذه الصورة الطبية بدقة.
 
 مهمتك:
@@ -199,7 +199,7 @@ export async function analyzeImage(imageBase64: string): Promise<DiagnosisResult
         const results = extractJSON(content);
         if (results) {
           const sanitized = sanitizeDetections(results);
-          console.log(`[AI] OpenRouter detected ${sanitized.length} item(s):`, sanitized.map(d => `${d.class} (${Math.round(d.confidence*100)}%)`).join(", "));
+          console.log(`[AI] OpenRouter detected ${sanitized.length} item(s):`, sanitized.map(d => `${d.class} (${Math.round(d.confidence * 100)}%)`).join(", "));
           return sanitized;
         }
       }
