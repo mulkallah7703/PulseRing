@@ -72,6 +72,8 @@ async function speakAIResult(detections: any[]) {
 interface Detection {
   id: string;
   cls: DetectionClass;
+  /** Alias of cls — keeps DiagnosisPanel/InstructionsPanel (.class) working */
+  class?: DetectionClass;
   confidence: number;
   severity?: "low" | "medium" | "high" | "critical";
   description?: string;
@@ -240,6 +242,7 @@ function useVisionEngine(aiRunning: boolean, cameraRef: React.RefObject<any>): D
             return {
               id: cls,
               cls,
+              class: cls,
               confidence: d.confidence,
               severity: d.severity,
               description: d.description,
