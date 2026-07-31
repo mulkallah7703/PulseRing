@@ -26,11 +26,10 @@ import { speak } from "@/lib/tts";
 import { EmergencyAlert } from "@/components/EmergencyAlert";
 import { WebCameraBridge } from "@/components/WebCameraBridge";
 
-// API URL for camera analysis
+// API URL for camera analysis — always prefer EXPO_PUBLIC_API_URL (never window.location.origin)
 const API_URL =
-  Platform.OS === "web"
-    ? (typeof window !== "undefined" ? window.location.origin : "")
-    : (process.env.EXPO_PUBLIC_API_URL || "https://smart-rescure-ring.vercel.app");
+  (process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "") ||
+  "https://smart-rescure-ring.vercel.app";
 
 // ─── Detection Types ─────────────────────────────────────────────────────────
 
