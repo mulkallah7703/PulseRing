@@ -29,7 +29,14 @@
       ]
     },
     "web": {
-      "favicon": "./assets/images/logo.jpg"
+      "favicon": "./assets/images/logo.jpg",
+      "name": "PULSE RING",
+      "shortName": "PulseRing",
+      "themeColor": "#0A0C0E",
+      "backgroundColor": "#0A0C0E",
+      "display": "standalone",
+      "lang": "ar",
+      "description": "AI-powered emergency response for first responders"
     },
     "plugins": [
       "expo-router",
