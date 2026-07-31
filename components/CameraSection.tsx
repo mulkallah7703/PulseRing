@@ -24,9 +24,10 @@ import COLORS from "@/constants/colors";
 import { useApp } from "@/contexts/AppContext";
 import { speak } from "@/lib/tts";
 import { EmergencyAlert } from "@/components/EmergencyAlert";
+import { WebCameraBridge } from "@/components/WebCameraBridge";
 
 // API URL for camera analysis
-const API_URL = 
+const API_URL =
   Platform.OS === "web"
     ? (typeof window !== "undefined" ? window.location.origin : "")
     : (process.env.EXPO_PUBLIC_API_URL || "https://smart-rescure-ring.vercel.app");
@@ -50,18 +51,18 @@ async function speakAIResult(detections: any[]) {
 
   const d = detections[0];
   const className = d.class || d.cls || "NONE";
-  
+
   let message = "";
-  
+
   if (className === "NONE") {
     message = d.description || "لم أتمكن من رؤية الإصابة بوضوح، حاول تقريب الكاميرا.";
   } else {
     // استخدم الوصف الدقيق للإصابة
     message = `تنبيه طبي: تم رصد ${d.description || className}.`;
-    
+
     // أضف التعليمات خطوة بخطوة ليكون الصوت مطابقاً لما هو مكتوب على الشاشة
     if (d.instructions && d.instructions.length > 0) {
-      message += ` اتبع التعليمات التالية بدقة: ${d.instructions.map((ins: string, i: number) => `الخطوة ${i+1}: ${ins}`).join(". ")}`;
+      message += ` اتبع التعليمات التالية بدقة: ${d.instructions.map((ins: string, i: number) => `الخطوة ${i + 1}: ${ins}`).join(". ")}`;
     }
   }
 
@@ -86,23 +87,23 @@ interface Detection {
 }
 
 const CLASS_COLOR: Record<DetectionClass, string> = {
-  BLEEDING:        "#FF1744",
-  FRACTURE:        "#FF1744",
-  BURN:            "#FF6D00",
+  BLEEDING: "#FF1744",
+  FRACTURE: "#FF1744",
+  BURN: "#FF6D00",
   "PERSON FALLEN": "#FFD600",
-  UNCONSCIOUS:     "#FFD600",
-  INJURY:          "#448AFF",
-  NONE:            "#888888",
+  UNCONSCIOUS: "#FFD600",
+  INJURY: "#448AFF",
+  NONE: "#888888",
 };
 
 const CLASS_PRIORITY: Record<DetectionClass, number> = {
-  BLEEDING:        4,
-  FRACTURE:        4,
-  BURN:            3,
+  BLEEDING: 4,
+  FRACTURE: 4,
+  BURN: 3,
   "PERSON FALLEN": 2,
-  UNCONSCIOUS:     2,
-  INJURY:          1,
-  NONE:            0,
+  UNCONSCIOUS: 2,
+  INJURY: 1,
+  NONE: 0,
 };
 
 // ─── Smart bbox defaults per injury class ──────────────────────────────────────────────
@@ -111,13 +112,13 @@ const CLASS_PRIORITY: Record<DetectionClass, number> = {
 
 function getSmartBbox(cls: DetectionClass): { x: number; y: number; w: number; h: number } {
   switch (cls) {
-    case "PERSON FALLEN":  return { x: 15, y: 45, w: 70, h: 45 }; // lower 2/3 of frame
-    case "UNCONSCIOUS":    return { x: 15, y: 35, w: 70, h: 55 }; // most of frame (full body)
-    case "BLEEDING":       return { x: 25, y: 25, w: 50, h: 50 }; // center (limb/torso)
-    case "FRACTURE":       return { x: 25, y: 30, w: 50, h: 40 }; // center
-    case "BURN":           return { x: 20, y: 20, w: 60, h: 55 }; // center-large
-    case "INJURY":         return { x: 30, y: 30, w: 40, h: 40 }; // center-medium
-    default:               return { x: 30, y: 30, w: 40, h: 40 };
+    case "PERSON FALLEN": return { x: 15, y: 45, w: 70, h: 45 }; // lower 2/3 of frame
+    case "UNCONSCIOUS": return { x: 15, y: 35, w: 70, h: 55 }; // most of frame (full body)
+    case "BLEEDING": return { x: 25, y: 25, w: 50, h: 50 }; // center (limb/torso)
+    case "FRACTURE": return { x: 25, y: 30, w: 50, h: 40 }; // center
+    case "BURN": return { x: 20, y: 20, w: 60, h: 55 }; // center-large
+    case "INJURY": return { x: 30, y: 30, w: 40, h: 40 }; // center-medium
+    default: return { x: 30, y: 30, w: 40, h: 40 };
   }
 }
 
@@ -193,7 +194,7 @@ function useVisionEngine(aiRunning: boolean, cameraRef: React.RefObject<any>): D
 
         const sizeKB = Math.round(resized.base64.length / 1024);
         console.log(`[AI] Image resized to ${resized.width}x${resized.height} (${sizeKB} KB). Sending to ${API_URL}...`);
-        
+
         const response = await fetch(`${API_URL}/api/analyze`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -238,7 +239,7 @@ function useVisionEngine(aiRunning: boolean, cameraRef: React.RefObject<any>): D
               : getSmartBbox(cls);
 
             return {
-              id: cls, 
+              id: cls,
               cls,
               confidence: d.confidence,
               severity: d.severity,
@@ -250,7 +251,7 @@ function useVisionEngine(aiRunning: boolean, cameraRef: React.RefObject<any>): D
           })
           .filter((d) => {
             // إظهار النتيجة فوراً من أول لقطة مؤكدة
-            return (confirmCount.current.get(d.cls) || 0) >= 1; 
+            return (confirmCount.current.get(d.cls) || 0) >= 1;
           });
 
         // Only track and display ONE primary detection to avoid double boxes
@@ -272,13 +273,13 @@ function useVisionEngine(aiRunning: boolean, cameraRef: React.RefObject<any>): D
         // Just use the single best detection with a constant ID "primary" for smooth tracking
         setDetections((prev) => {
           const old = prev[0];
-          
+
           if (!bestDetection) {
             // keep old one alive for 12 seconds
             if (old && now - old.lastSeen < DETECTION_PERSIST_MS) return [old];
             return [];
           }
-          
+
           if (old && now - old.lastSeen < DETECTION_PERSIST_MS) {
             // الثبات: تجميد النص لمنع الوميض، وعمل Smoothing للإحداثيات ليكون المربع ثابتاً
             return [{
@@ -297,7 +298,7 @@ function useVisionEngine(aiRunning: boolean, cameraRef: React.RefObject<any>): D
 
           return [{
             ...bestDetection,
-            id: "primary", 
+            id: "primary",
           }];
         });
 
@@ -340,11 +341,11 @@ function DetectionBox({ detection }: { detection: Detection }) {
   const color = CLASS_COLOR[detection.cls];
   const label = `${detection.cls}  ${Math.round(detection.confidence * 100)}%`;
 
-  const opacity   = useSharedValue(0);
-  const animX     = useSharedValue(detection.x);
-  const animY     = useSharedValue(detection.y);
-  const animW     = useSharedValue(detection.w);
-  const animH     = useSharedValue(detection.h);
+  const opacity = useSharedValue(0);
+  const animX = useSharedValue(detection.x);
+  const animY = useSharedValue(detection.y);
+  const animW = useSharedValue(detection.w);
+  const animH = useSharedValue(detection.h);
 
   // Fade in on mount
   useEffect(() => {
@@ -363,7 +364,7 @@ function DetectionBox({ detection }: { detection: Detection }) {
     opacity: opacity.value,
     position: "absolute" as const,
     left: `${animX.value}%` as any,
-    top:  `${animY.value}%` as any,
+    top: `${animY.value}%` as any,
     width: `${animW.value}%` as any,
     height: `${animH.value}%` as any,
   }));
@@ -445,7 +446,7 @@ function PulsingBorder({ color }: { color: string }) {
     opacity.value = withRepeat(
       withSequence(
         withTiming(0.25, { duration: 550, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1,    { duration: 550, easing: Easing.inOut(Easing.ease) })
+        withTiming(1, { duration: 550, easing: Easing.inOut(Easing.ease) })
       ),
       -1,
       false
@@ -464,8 +465,8 @@ function PulsingBorder({ color }: { color: string }) {
 
 function StatusBadge({ status }: { status: "normal" | "warning" | "emergency" }) {
   const cfg = {
-    normal:    { bg: COLORS.statusGreenGlow, border: COLORS.statusGreen, text: COLORS.statusGreen, label: "حالة طبيعية" },
-    warning:   { bg: COLORS.statusYellowGlow, border: COLORS.statusYellow, text: COLORS.statusYellow, label: "تحذير" },
+    normal: { bg: COLORS.statusGreenGlow, border: COLORS.statusGreen, text: COLORS.statusGreen, label: "حالة طبيعية" },
+    warning: { bg: COLORS.statusYellowGlow, border: COLORS.statusYellow, text: COLORS.statusYellow, label: "تحذير" },
     emergency: { bg: COLORS.statusRedGlow, border: COLORS.statusRed, text: COLORS.statusRed, label: "طوارئ قصوى" },
   }[status];
 
@@ -547,28 +548,29 @@ export function CameraSection() {
 
   const borderColor = emergencyStatus === "emergency" ? COLORS.statusRed
     : emergencyStatus === "warning" ? COLORS.statusYellow
-    : COLORS.cyanDim;
+      : COLORS.cyanDim;
 
-  // ── Permission: loading
-  if (!permission) {
-    return (
-      <View style={styles.permissionContainer}>
-        <View style={styles.permissionLoadingDot} />
-      </View>
-    );
-  }
+  // ── Permission: native only (web permission is handled inside WebCameraBridge)
+  if (Platform.OS !== "web") {
+    if (!permission) {
+      return (
+        <View style={styles.permissionContainer}>
+          <View style={styles.permissionLoadingDot} />
+        </View>
+      );
+    }
 
-  // ── Permission: not granted
-  if (!permission.granted) {
-    return (
-      <View style={styles.permissionContainer}>
-        <MaterialCommunityIcons name="camera-off" size={32} color={COLORS.textMuted} />
-        <Text style={styles.permissionText}>Camera access required</Text>
-        <Pressable style={styles.permissionBtn} onPress={requestPermission}>
-          <Text style={styles.permissionBtnText}>Enable Camera</Text>
-        </Pressable>
-      </View>
-    );
+    if (!permission.granted) {
+      return (
+        <View style={styles.permissionContainer}>
+          <MaterialCommunityIcons name="camera-off" size={32} color={COLORS.textMuted} />
+          <Text style={styles.permissionText}>Camera access required</Text>
+          <Pressable style={styles.permissionBtn} onPress={requestPermission}>
+            <Text style={styles.permissionBtnText}>Enable Camera</Text>
+          </Pressable>
+        </View>
+      );
+    }
   }
 
   return (
@@ -587,10 +589,12 @@ export function CameraSection() {
           onCameraReady={onCameraReady}
         />
       ) : (
-        <View style={[StyleSheet.absoluteFill, styles.webCameraFallback]}>
-          <MaterialCommunityIcons name="camera" size={40} color={COLORS.textMuted} />
-          <Text style={styles.webCameraText}>Camera preview on device</Text>
-        </View>
+        <WebCameraBridge
+          ref={cameraRef}
+          style={StyleSheet.absoluteFill}
+          facing="back"
+          onCameraReady={onCameraReady}
+        />
       )}
 
       {/* Dark vignette overlay */}
