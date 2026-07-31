@@ -55,6 +55,29 @@ export interface WebCameraBridgeProps {
 
 type BridgePhase = "starting" | "ready" | "denied" | "error";
 
+/** Single-responsibility: draw current video frame to JPEG data URL. */
+function captureVideoFrame(
+  video: HTMLVideoElement,
+  quality: number
+): WebCameraPictureResult | undefined {
+  if (video.videoWidth <= 0 || video.videoHeight <= 0) return undefined;
+
+  const width = video.videoWidth;
+  const height = video.videoHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return undefined;
+
+  ctx.drawImage(video, 0, 0, width, height);
+  const q = Math.min(1, Math.max(0.1, quality));
+  const dataUrl = canvas.toDataURL("image/jpeg", q);
+  const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+
+  return { uri: dataUrl, width, height, base64 };
+}
+
 function isSecureContext(): boolean {
   if (typeof window === "undefined") return false;
   if (window.isSecureContext) return true;
@@ -211,31 +234,18 @@ export const WebCameraBridge = forwardRef<WebCameraBridgeHandle, WebCameraBridge
           options?: WebCameraPictureOptions
         ): Promise<WebCameraPictureResult | undefined> => {
           const video = videoRef.current;
-          if (!video || video.videoWidth <= 0 || video.videoHeight <= 0) {
-            return undefined;
-          }
+          if (!video) return undefined;
 
-          const width = video.videoWidth;
-          const height = video.videoHeight;
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) return undefined;
-
-          ctx.drawImage(video, 0, 0, width, height);
           const quality =
-            typeof options?.quality === "number"
-              ? Math.min(1, Math.max(0.1, options.quality))
-              : 0.7;
-          const dataUrl = canvas.toDataURL("image/jpeg", quality);
-          const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+            typeof options?.quality === "number" ? options.quality : 0.7;
+          const frame = captureVideoFrame(video, quality);
+          if (!frame) return undefined;
 
           return {
-            uri: dataUrl,
-            width,
-            height,
-            base64: options?.base64 ? base64 : undefined,
+            uri: frame.uri,
+            width: frame.width,
+            height: frame.height,
+            base64: options?.base64 ? frame.base64 : undefined,
           };
         },
       }),
