@@ -51,21 +51,21 @@ function InstructionStep({ step, index, color }: { step: string; index: number; 
 
 export function InstructionsPanel() {
   const { diagnosis, latestDetections } = useApp();
-  
+
   // إذا كان هناك كشف حقيقي من الـ AI، نستخدم بياناته، وإلا نستخدم البيانات الثابتة
   const hasAiDetection = latestDetections.length > 0 && latestDetections[0].class !== "NONE";
   const aiInfo = hasAiDetection ? latestDetections[0] : null;
 
   const instruction = MEDICAL_INSTRUCTIONS[diagnosis];
-  
+
   // تخصيص الخطوات بناءً على الـ AI
-  const displaySteps = aiInfo?.instructions?.length > 0 
-    ? aiInfo.instructions 
+  const displaySteps = aiInfo?.instructions?.length > 0
+    ? aiInfo.instructions
     : instruction.steps;
-    
+
   const displayPriority = aiInfo?.severity || instruction.priority;
   const color = PRIORITY_COLORS[displayPriority as keyof typeof PRIORITY_COLORS] || COLORS.textMuted;
-  
+
   const prevDiagnosis = useRef<string>(diagnosis + (aiInfo?.class || ""));
   const keyRef = useRef(0);
 

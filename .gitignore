@@ -39,3 +39,26 @@ yarn-error.*
 .vercel
 
 .env
+# Build output
+server_dist/
+build/
+coverage/
+
+# Logs
+logs/
+*.log
+
+# PM2
+.pm2/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db

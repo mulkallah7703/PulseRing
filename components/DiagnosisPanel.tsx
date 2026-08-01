@@ -100,18 +100,18 @@ function DiagnosisIcon({
 
 export function DiagnosisPanel() {
   const { diagnosis, aiRunning, latestDetections, healthScore } = useApp();
-  
+
   // تحقق من وجود كشف AI حقيقي
   const hasAiDetection = latestDetections.length > 0 && latestDetections[0].class !== "NONE";
   const aiInfo = hasAiDetection ? latestDetections[0] : null;
 
   const config = DIAGNOSIS_CONFIG[diagnosis];
-  
+
   // استخدام وصف الـ AI إذا وجد، وإلا الوصف الثابت
   const displayLabel = aiInfo ? (aiInfo.class === "BLEEDING" ? "تم رصد نزيف حقيقي" : aiInfo.class) : config.label;
   const displayDesc = aiInfo?.description || config.desc;
   const displaySeverity = aiInfo?.severity || (diagnosis === "none" ? "CLEAR" : "CRITICAL");
-  
+
   const isCritical = diagnosis === "critical" || diagnosis === "cardiac" || diagnosis === "bleeding" || aiInfo?.severity === "critical";
   const slideIn = useSharedValue(0);
 
@@ -154,9 +154,9 @@ export function DiagnosisPanel() {
         </View>
         <View style={[styles.severityTag, { backgroundColor: config.bg, borderColor: config.color }]}>
           <Text style={[styles.severityText, { color: config.color }]}>
-            {String(displaySeverity).toUpperCase() === "CLEAR" ? "سليم" : 
-             String(displaySeverity).toUpperCase() === "CRITICAL" ? "خطير" : 
-             String(displaySeverity).toUpperCase() === "HIGH" ? "مرتفع" : "تنبيه"}
+            {String(displaySeverity).toUpperCase() === "CLEAR" ? "سليم" :
+              String(displaySeverity).toUpperCase() === "CRITICAL" ? "خطير" :
+                String(displaySeverity).toUpperCase() === "HIGH" ? "مرتفع" : "تنبيه"}
           </Text>
         </View>
       </Animated.View>

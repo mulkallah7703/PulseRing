@@ -36,7 +36,7 @@ interface VitalsHistory {
 }
 
 export function calculatePredictiveRisk(
-  history: VitalsHistory[], 
+  history: VitalsHistory[],
   currentVitals: VitalSigns,
   visionAlert: VisionAlert
 ): { status: HealthStatus; score: number } {
@@ -44,7 +44,7 @@ export function calculatePredictiveRisk(
 
   const current = currentVitals;
   const previous = history[history.length - 5]; // مقارنة ببيانات قبل 5 ثواني
-  
+
   const hrDelta = current.heartRate - previous.heartRate;
   const spo2Delta = current.spo2 - previous.spo2;
 
@@ -70,7 +70,7 @@ export function calculatePredictiveRisk(
   // 3. حساب درجة الاستقرار العامة
   if (current.heartRate > 100) riskScore -= 10;
   if (current.spo2 < 95) riskScore -= 20;
-  
+
   return { status: HealthStatus.STABLE, score: Math.max(0, riskScore) };
 }
 
@@ -310,7 +310,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // حساب درجة الاستقرار التنبؤية
     const risk = calculatePredictiveRisk(vitalsHistoryRef.current, vitals, visionAlert);
     setHealthScore(risk.score);
-    
+
     // إذا كان هناك خطر تنبؤي، نرفع مستوى الطوارئ
     if (risk.status !== HealthStatus.STABLE && status === "normal") {
       setEmergencyStatus("warning");

@@ -24,12 +24,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const results = await analyzeImage(imageData);
-      
+
       // Save to dashboard if an injury is found
       if (results && results.length > 0) {
         await storage.saveDetection({
           detections: results,
-          imagePreview: imageData.substring(0, 500) + "..." 
+          imagePreview: imageData.substring(0, 500) + "..."
         });
       }
 
@@ -40,14 +40,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-// TTS API — Google Translate TTS (primary, works globally)
-// ElevenLabs as secondary, Microsoft edge-tts removed (broken tsx import)
-// Support both POST and GET (for FileSystem.downloadAsync on mobile)
+  // TTS API — Google Translate TTS (primary, works globally)
+  // ElevenLabs as secondary, Microsoft edge-tts removed (broken tsx import)
+  // Support both POST and GET (for FileSystem.downloadAsync on mobile)
   app.all("/api/tts", async (req, res) => {
     try {
       const text = req.body?.text || req.query?.text;
       const lang = req.body?.lang || req.query?.lang;
-      
+
       if (!text || typeof text !== 'string') {
         return res.status(400).json({ error: "Text is required" });
       }
@@ -108,9 +108,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId, location, type } = req.body;
       console.log(`[SOS] Emergency triggered for ${userId} at ${JSON.stringify(location)}`);
-      
+
       const message = `SOS: Emergency detected for ${userId}. Type: ${type}. Location: ${location.lat}, ${location.lng}`;
-      
+
       await storage.saveDetection({
         detections: [{
           class: "SOS_ALERT",
@@ -120,7 +120,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }],
         imagePreview: "SOS_LOCATION_ALERT"
       });
-      
+
       res.json({ success: true, message: "Emergency services notified" });
     } catch (error) {
       res.status(500).json({ error: "Failed to trigger SOS" });
@@ -131,13 +131,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sensors/analyze", async (req, res) => {
     try {
       const { heartRate, oxygen, temperature, movement, history } = req.body;
-      
+
       const analysis = await analyzeHealthAnomalies({
-        current: { 
-          heartRate: Number(heartRate), 
-          oxygen: Number(oxygen), 
-          temperature: Number(temperature), 
-          movement: movement === "true" || movement === true 
+        current: {
+          heartRate: Number(heartRate),
+          oxygen: Number(oxygen),
+          temperature: Number(temperature),
+          movement: movement === "true" || movement === true
         },
         history: history || []
       });
@@ -168,9 +168,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           imagePreview: "SENSOR_DATA_ONLY"
         });
 
-        return res.json({ 
-          status: "CRITICAL", 
-          analysis, 
+        return res.json({
+          status: "CRITICAL",
+          analysis,
           audioBase64: audioBuffer?.toString('base64') ?? null
         });
       }

@@ -11,13 +11,13 @@ const getApiUrl = () => {
 
   // 2. Web fallback
   if (Platform.OS === 'web') return window.location.origin;
-  
+
   // 3. Expo Go Debugger host (Local Development)
   const debuggerHost = Constants.expoConfig?.hostUri?.split(':').shift();
   if (debuggerHost) return `http://${debuggerHost}:5000`;
-  
+
   // 4. Hard fallback (Change this to your Vercel URL if env var is missing)
-  return "https://smart-rescure-ring.vercel.app"; 
+  return "https://smart-rescure-ring.vercel.app";
 };
 
 const API_URL = getApiUrl();
@@ -32,7 +32,7 @@ async function stopCurrentSound() {
     try {
       await activeSound.stopAsync();
       await activeSound.unloadAsync();
-    } catch {}
+    } catch { }
     activeSound = null;
   }
 }
@@ -60,7 +60,7 @@ async function playAudioNative(base64: string): Promise<void> {
       await sound.unloadAsync();
       activeSound = null;
       isSpeaking = false;
-      try { await FileSystem.deleteAsync(tempFile, { idempotent: true }); } catch {}
+      try { await FileSystem.deleteAsync(tempFile, { idempotent: true }); } catch { }
     }
   });
 }
@@ -71,7 +71,7 @@ async function playAudioNative(base64: string): Promise<void> {
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   const len = bytes.byteLength;
-  
+
   // Process in chunks to avoid call stack overflow for large buffers
   const CHUNK_SIZE = 8192;
   let binary = '';
@@ -140,7 +140,7 @@ export async function speak(text: string): Promise<void> {
           await sound.unloadAsync();
           activeSound = null;
           isSpeaking = false;
-          try { await FileSystem.deleteAsync(tempFile, { idempotent: true }); } catch {}
+          try { await FileSystem.deleteAsync(tempFile, { idempotent: true }); } catch { }
         }
       });
       return;
@@ -152,7 +152,7 @@ export async function speak(text: string): Promise<void> {
 
   // Final fallback — native device speech (works offline)
   try {
-    isSpeaking = false; 
+    isSpeaking = false;
     Speech.speak(text, { language: "ar-SA", rate: 0.8 });
   } catch (localErr) {
     console.error("[TTS] Local speech also failed:", localErr);
